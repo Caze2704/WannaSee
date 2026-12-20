@@ -4,6 +4,7 @@ import { Media } from '../../database/entities/media.entity.js';
 import { FindOptionsWhere, ILike, QueryFailedError, Repository } from 'typeorm';
 import { CreateWatchlistDTO } from '../DTOs/create-watchlist.dto.js';
 import { FilterMediaDTO } from '../DTOs/filter-media.dto.js';
+import { UpdateWatchlistDTO } from '../DTOs/update-watchlist.dto.js';
 
 @Injectable()
 export class MediaService {
@@ -24,7 +25,7 @@ export class MediaService {
         error instanceof QueryFailedError &&
         (error.driverError as { code?: string })?.code === '23505'
       ) {
-        throw new ConflictException('Mídia já cadastrada!');
+        throw new ConflictException('Mídia já cadastrada');
       }
 
       throw error;
@@ -74,5 +75,33 @@ export class MediaService {
     const removed = await this.mediaRepository.remove(media)
 
     return removed
+  }
+
+  async updateMedia(data: UpdateWatchlistDTO, id: number) {
+    const dataInfo: Partial<Media> = {}
+
+    if(data.title) dataInfo.title = data.title
+    if(data.type) dataInfo.type = data.type
+    if(data.status) dataInfo.status = data.status
+    if(data.comments !== undefined) dataInfo.comments = data.comments
+    if(data.rating !== undefined) dataInfo.rating = data.rating
+
+    const media = await this.mediaRepository.preload({id, ...dataInfo})
+
+    if(!media) throw new NotFoundException('Mídia não encontrada')
+
+    try {
+        
+        const updatedMedia = await this.mediaRepository.save(media)
+
+        return updatedMedia
+
+    } catch (error: unknown) {
+        if(error instanceof QueryFailedError && (error.driverError as {code?: string})?.code === '23505') {
+            throw new ConflictException('Mídia já cadastrada')
+        }
+
+        throw error
+    } 
   }
 }
