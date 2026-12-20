@@ -1,6 +1,6 @@
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, Unique, UpdateDateColumn } from "typeorm";
-import { MediaType } from "../enums/MediaType.enum.js";
-import { MediaStatus } from "../enums/MediaStatus.enum.js";
+import { MediaType } from "../../domain/enums/MediaType.enum.js";
+import { MediaStatus } from "../../domain/enums/MediaStatus.enum.js";
 
 @Unique('UQ_media_title_type', ['title', 'type'])
 @Entity()
