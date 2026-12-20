@@ -63,4 +63,16 @@ export class MediaService {
 
     return media
   }
+
+  async deleteMedia(id: number) {
+    const media = await this.mediaRepository.findOne({
+        where: {id}
+    })
+
+    if(!media) throw new NotFoundException('Mídia não encontrada')
+
+    const removed = await this.mediaRepository.remove(media)
+
+    return removed
+  }
 }
