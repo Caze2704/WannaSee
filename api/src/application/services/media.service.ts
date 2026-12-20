@@ -59,7 +59,7 @@ export class MediaService {
         where: {id}
     })
 
-    if(!media) return new NotFoundException('Mídia não encontrada')
+    if(!media) throw new NotFoundException('Mídia não encontrada')
 
     return media
   }
