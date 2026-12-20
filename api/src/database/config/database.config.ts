@@ -16,7 +16,7 @@ export class DatabaseConfig implements TypeOrmOptionsFactory {
       password: this.configService.get<string>('DB_PASSWORD'),
 
       autoLoadEntities: true,
-      synchronize: true, // desabilitar caso vá para produção
+      synchronize: false, // desabilitar caso vá para produção
     };
   }
 }
