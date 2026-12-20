@@ -1,9 +1,8 @@
 import { Module } from '@nestjs/common';
-import { AppController } from './app.controller.js';
-import { AppService } from './app.service.js';
 import { ConfigModule } from '@nestjs/config'
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { DatabaseConfig } from './database/config/database.config.js';
+import { MediaModule } from './media/modules/media.module.js';
 
 @Module({
   imports: [
@@ -13,9 +12,8 @@ import { DatabaseConfig } from './database/config/database.config.js';
     }),
     TypeOrmModule.forRootAsync({
       useClass: DatabaseConfig
-    })
+    }),
+    MediaModule,
   ],
-  controllers: [AppController],
-  providers: [AppService],
 })
 export class AppModule {}
