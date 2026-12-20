@@ -1,26 +1,56 @@
-import { ConflictException, Injectable } from "@nestjs/common";
-import { InjectRepository } from "@nestjs/typeorm";
-import { Media } from "../../database/entities/media.entity.js";
-import { QueryFailedError, Repository } from "typeorm";
-import { CreateWatchlistDTO } from "../DTOs/create-watchlist.dto.js";
+import { ConflictException, Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Media } from '../../database/entities/media.entity.js';
+import { FindOptionsWhere, ILike, QueryFailedError, Repository } from 'typeorm';
+import { CreateWatchlistDTO } from '../DTOs/create-watchlist.dto.js';
+import { FilterMediaDTO } from '../DTOs/filter-media.dto.js';
 
 @Injectable()
 export class MediaService {
-    constructor (@InjectRepository(Media) private readonly mediaRepository: Repository<Media>) {}
+  constructor(
+    @InjectRepository(Media)
+    private readonly mediaRepository: Repository<Media>,
+  ) {}
 
-    async createMedia(data: CreateWatchlistDTO){
-        const newMedia = this.mediaRepository.create(data)
+  async createMedia(data: CreateWatchlistDTO) {
+    const newMedia = this.mediaRepository.create(data);
 
-        try {
-            const info = await this.mediaRepository.save(newMedia)
+    try {
+      const info = await this.mediaRepository.save(newMedia);
 
-            return info
-        } catch (error: unknown) {
-            if(error instanceof QueryFailedError && (error.driverError as {code?: string})?.code === '23505') {
-                throw new ConflictException('Mídia já cadastrada!')
-            }
+      return info;
+    } catch (error: unknown) {
+      if (
+        error instanceof QueryFailedError &&
+        (error.driverError as { code?: string })?.code === '23505'
+      ) {
+        throw new ConflictException('Mídia já cadastrada!');
+      }
 
-            throw error
-        }
+      throw error;
     }
+  }
+
+  async listMedia(filter?: FilterMediaDTO) {
+    const where: FindOptionsWhere<Media> = {};
+
+    if (filter?.title) {
+      where.title = ILike(`%${filter.title}%`);
+    }
+
+    if (filter?.status) {
+      where.status = filter.status;
+    }
+
+    if (filter?.type) {
+      where.type = filter.type;
+    }
+
+    return this.mediaRepository.find({
+      where,
+      order: {
+        createdAt: 'desc',
+      },
+    });
+  }
 }

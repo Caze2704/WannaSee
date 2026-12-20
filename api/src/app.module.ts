@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config'
+import { ConfigModule } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { DatabaseConfig } from './database/config/database.config.js';
 import { MediaModule } from './media/modules/media.module.js';
@@ -8,10 +8,10 @@ import { MediaModule } from './media/modules/media.module.js';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: '.env'
+      envFilePath: '.env',
     }),
     TypeOrmModule.forRootAsync({
-      useClass: DatabaseConfig
+      useClass: DatabaseConfig,
     }),
     MediaModule,
   ],
