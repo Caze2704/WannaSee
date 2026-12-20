@@ -1,4 +1,4 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Media } from '../../database/entities/media.entity.js';
 import { FindOptionsWhere, ILike, QueryFailedError, Repository } from 'typeorm';
@@ -52,5 +52,15 @@ export class MediaService {
         createdAt: 'desc',
       },
     });
+  }
+
+  async getMedia(id: number) {
+    const media = await this.mediaRepository.findOne({
+        where: {id}
+    })
+
+    if(!media) return new NotFoundException('Mídia não encontrada')
+
+    return media
   }
 }

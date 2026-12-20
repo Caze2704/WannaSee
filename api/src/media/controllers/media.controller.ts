@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
 import { CreateWatchlistDTO } from '../../application/DTOs/create-watchlist.dto.js';
 import { MediaService } from '../../application/services/media.service.js';
 import { FilterMediaDTO } from '../../application/DTOs/filter-media.dto.js';
@@ -26,5 +26,12 @@ export class MediaController {
     const mediaList = await this.mediaService.listMedia(filterMediaDTO);
 
     return { mediaList };
+  }
+
+  @Get(':id')
+  async getMedia(@Param('id') id: number) {
+    const media = await this.mediaService.getMedia(id);
+
+    return { media };
   }
 }
